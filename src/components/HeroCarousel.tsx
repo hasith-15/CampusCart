@@ -9,7 +9,7 @@ interface HeroCarouselProps {
   onDefaultShopClick: () => void;
 }
 
-const AUTO_SLIDE_MS = 4500;
+const AUTO_SLIDE_MS = 3000;
 
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({
   banners,
@@ -53,7 +53,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
     }
   }, [activeIndex, count]);
 
-  // Auto-slide every 4.5s (pauses on hover, touch, focus, or reduced motion)
+  // Auto-slide every 3s (pauses on hover, touch, focus, or reduced motion)
   useEffect(() => {
     if (count <= 1 || paused) return;
     if (
