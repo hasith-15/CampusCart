@@ -75,6 +75,17 @@ export interface Banner {
   created_at?: string;
 }
 
+export interface CampusOffer {
+  id: string;
+  title: string;
+  text: string;
+  image_url: string | null;
+  category_id: string | null;
+  sort_order: number;
+  active: boolean;
+  created_at?: string;
+}
+
 export interface Settings {
   id: number;
   whatsapp_number: string;

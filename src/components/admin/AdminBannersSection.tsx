@@ -178,8 +178,9 @@ export const AdminBannersSection: React.FC<AdminBannersSectionProps> = ({
   return (
     <div className="stack">
       <div className="notice" style={{ margin: 0 }}>
-        All <b>visible</b> banners appear in the auto-sliding carousel at the top of the homepage
-        in sort order. Users can also swipe them on touch devices or use the arrows and dots.
+        <b>Advertising Banners:</b> All visible banners appear in the auto-sliding, touch-swipe
+        carousel at the top of the homepage. Use the separate <b>Campus Offers</b> tab to edit the
+        offer cards below Popular Products.
       </div>
 
       <form className="card stack" onSubmit={handleSave}>

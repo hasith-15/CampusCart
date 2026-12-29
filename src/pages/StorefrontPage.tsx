@@ -4,6 +4,7 @@ import { BrandMark } from '../components/BrandMark';
 import { HeroCarousel } from '../components/HeroCarousel';
 import { ThemeButton } from '../components/ThemeButton';
 import {
+  getBannerEmoji,
   getCategoryEmoji,
   getCategoryImage,
   getPackVariant,
@@ -13,6 +14,7 @@ import {
   DEFAULT_SETTINGS,
   PREVIEW_BANNERS,
   PREVIEW_CATEGORIES,
+  PREVIEW_OFFERS,
   PREVIEW_PRODUCTS,
 } from '../lib/fallbackData';
 import {
@@ -36,6 +38,7 @@ import {
 } from '../lib/utils';
 import type {
   Banner,
+  CampusOffer,
   Category,
   PlaceOrderConfirmation,
   Product,
@@ -53,6 +56,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
   const zeroxRef = useRef<HTMLElement | null>(null);
 
   const [banners, setBanners] = useState<Banner[]>(isSupabaseConfigured ? [] : PREVIEW_BANNERS);
+  const [offers, setOffers] = useState<CampusOffer[]>(isSupabaseConfigured ? [] : PREVIEW_OFFERS);
   const [categories, setCategories] = useState<Category[]>(
     isSupabaseConfigured ? [] : PREVIEW_CATEGORIES,
   );
@@ -106,9 +110,14 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
       setLoading(true);
       setLoadError('');
       try {
-        const [banRes, catRes, prodRes, setRes] = await Promise.all([
+        const [banRes, offRes, catRes, prodRes, setRes] = await Promise.all([
           client
             .from('banners')
+            .select('id, title, text, image_url, category_id, sort_order, active')
+            .eq('active', true)
+            .order('sort_order', { ascending: true }),
+          client
+            .from('campus_offers')
             .select('id, title, text, image_url, category_id, sort_order, active')
             .eq('active', true)
             .order('sort_order', { ascending: true }),
@@ -134,6 +143,12 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
         if (setRes.error) throw setRes.error;
 
         setBanners((banRes.data as Banner[]) || []);
+        // Non-fatal fallback if migration 006_campus_offers.sql has not been run yet
+        if (!offRes.error && Array.isArray(offRes.data)) {
+          setOffers(offRes.data as CampusOffer[]);
+        } else {
+          setOffers([]);
+        }
         setCategories((catRes.data as Category[]) || []);
         setProducts(
           ((prodRes.data as Product[]) || []).map((p) => ({ ...p, price: Number(p.price) })),
@@ -696,6 +711,47 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
             )}
           </div>
         </section>
+
+        {/* Dedicated Campus Offers (managed separately in Admin -> Campus Offers) */}
+        {offers.length > 0 ? (
+          <section className="section-block" aria-label="Campus Offers">
+            <div className="section-head">
+              <h2>Campus Offers</h2>
+            </div>
+            <div className="offers-grid">
+              {offers.map((offer) => {
+                const cat = offer.category_id ? categoryById.get(offer.category_id) : undefined;
+                const catImg = getCategoryImage(cat?.name, cat?.icon);
+                return (
+                  <article key={offer.id} className="offer-card">
+                    <div>
+                      <h3>{offer.title}</h3>
+                      {offer.text ? <p>{offer.text}</p> : null}
+                      {cat ? (
+                        <button
+                          type="button"
+                          className="ghost sm"
+                          onClick={() => handleBannerClick(offer.category_id)}
+                        >
+                          Shop {cat.name}
+                        </button>
+                      ) : null}
+                    </div>
+                    <div className="offer-thumb" aria-hidden="true">
+                      {offer.image_url ? (
+                        <img src={offer.image_url} alt={offer.title} loading="lazy" />
+                      ) : catImg ? (
+                        <img className="cat-thumb-img" src={catImg} alt="" loading="lazy" />
+                      ) : (
+                        getBannerEmoji(cat?.name, cat?.icon)
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
 
         {/* Order Again (browser localStorage IDs resolved against live products) */}
         {orderAgainProducts.length > 0 ? (

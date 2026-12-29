@@ -1,4 +1,4 @@
-import type { Banner, Category, Product, Settings } from '../types/database';
+import type { Banner, CampusOffer, Category, Product, Settings } from '../types/database';
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 1,
@@ -42,6 +42,36 @@ export const PREVIEW_BANNERS: Banner[] = [
   },
   {
     id: 'ban-3',
+    title: 'Notebooks and pens',
+    text: 'Notebook ₹60, pen pack ₹50.',
+    image_url: null,
+    category_id: 'cat-stationery',
+    sort_order: 3,
+    active: true,
+  },
+];
+
+export const PREVIEW_OFFERS: CampusOffer[] = [
+  {
+    id: 'off-1',
+    title: 'Snacks delivered to your hostel',
+    text: 'Noodles from ₹15 and chips from ₹20.',
+    image_url: null,
+    category_id: 'cat-snacks',
+    sort_order: 1,
+    active: true,
+  },
+  {
+    id: 'off-2',
+    title: 'Milk ₹32, bread ₹45',
+    text: 'Choose the 1 pm, 5 pm or 8 pm slot.',
+    image_url: null,
+    category_id: 'cat-dairy',
+    sort_order: 2,
+    active: true,
+  },
+  {
+    id: 'off-3',
     title: 'Notebooks and pens',
     text: 'Notebook ₹60, pen pack ₹50.',
     image_url: null,

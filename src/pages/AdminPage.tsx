@@ -7,6 +7,7 @@ import { AdminBannersSection } from '../components/admin/AdminBannersSection';
 import { AdminCategoriesSection } from '../components/admin/AdminCategoriesSection';
 import { AdminCustomersSection } from '../components/admin/AdminCustomersSection';
 import { AdminDashboardSection } from '../components/admin/AdminDashboardSection';
+import { AdminOffersSection } from '../components/admin/AdminOffersSection';
 import { AdminOrdersSection } from '../components/admin/AdminOrdersSection';
 import { AdminProductsSection } from '../components/admin/AdminProductsSection';
 import { AdminSettingsSection } from '../components/admin/AdminSettingsSection';
@@ -19,6 +20,7 @@ import type {
   AdminCustomerSummary,
   AdminOrderView,
   Banner,
+  CampusOffer,
   Category,
   OrderItemRecord,
   OrderRecord,
@@ -35,6 +37,7 @@ type AdminTab =
   | 'products'
   | 'categories'
   | 'banners'
+  | 'offers'
   | 'shops'
   | 'settings';
 
@@ -45,6 +48,7 @@ const ADMIN_TABS: Array<{ id: AdminTab; label: string }> = [
   { id: 'products', label: 'Products' },
   { id: 'categories', label: 'Categories' },
   { id: 'banners', label: 'Banners' },
+  { id: 'offers', label: 'Campus Offers' },
   { id: 'shops', label: 'Shops' },
   { id: 'settings', label: 'Settings' },
 ];
@@ -64,6 +68,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ theme, onToggleTheme }) =>
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [offers, setOffers] = useState<CampusOffer[]>([]);
+  const [offersTableMissing, setOffersTableMissing] = useState(false);
   const [shops, setShops] = useState<Shop[]>([]);
   const [authUsers, setAuthUsers] = useState<AuthUserOption[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -88,6 +94,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ theme, onToggleTheme }) =>
         prodRes,
         catRes,
         banRes,
+        offRes,
         shopRes,
         setRes,
         custRes,
@@ -99,6 +106,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ theme, onToggleTheme }) =>
         supabase.from('products').select('*').order('name', { ascending: true }),
         supabase.from('categories').select('*').order('sort_order', { ascending: true }),
         supabase.from('banners').select('*').order('sort_order', { ascending: true }),
+        supabase.from('campus_offers').select('*').order('sort_order', { ascending: true }),
         supabase.from('shops').select('*').order('name', { ascending: true }),
         supabase.from('settings').select('*').eq('id', 1).maybeSingle(),
         supabase.rpc('admin_list_customers'),
@@ -144,6 +152,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ theme, onToggleTheme }) =>
       setProducts(((prodRes.data as Product[]) || []).map((p) => ({ ...p, price: Number(p.price) })));
       setCategories((catRes.data as Category[]) || []);
       setBanners((banRes.data as Banner[]) || []);
+
+      if (offRes.error) {
+        setOffers([]);
+        setOffersTableMissing(true);
+      } else {
+        setOffers((offRes.data as CampusOffer[]) || []);
+        setOffersTableMissing(false);
+      }
 
       if (setRes.data) {
         const s = setRes.data as Settings;
@@ -331,6 +347,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ theme, onToggleTheme }) =>
           <AdminBannersSection
             banners={banners}
             categories={categories}
+            onRefresh={loadAll}
+            onNotify={notify}
+          />
+        ) : activeTab === 'offers' ? (
+          <AdminOffersSection
+            offers={offers}
+            categories={categories}
+            tableMissing={offersTableMissing}
             onRefresh={loadAll}
             onNotify={notify}
           />
