@@ -10,6 +10,22 @@ const CATEGORY_EMOJI_MAP: Record<string, string> = {
   tag: '🏷️',
 };
 
+const CATEGORY_IMAGE_MAP: Record<string, string> = {
+  snacks: '/categories/snacks.jpg',
+  dairy: '/categories/dairy.jpg',
+  drinks: '/categories/drinks.jpg',
+  stationery: '/categories/stationery.jpg',
+  care: '/categories/care.jpg',
+  zerox: '/categories/zerox.jpg',
+};
+
+export function getCategoryImage(name?: string | null, icon?: string | null): string | null {
+  const byName = name ? CATEGORY_IMAGE_MAP[name.trim().toLowerCase()] : undefined;
+  if (byName) return byName;
+  const byIcon = icon ? CATEGORY_IMAGE_MAP[icon.trim().toLowerCase()] : undefined;
+  return byIcon || null;
+}
+
 const BANNER_CATEGORY_EMOJI_MAP: Record<string, string> = {
   snacks: '🍜',
   dairy: '🥛',

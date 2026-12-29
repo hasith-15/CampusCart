@@ -735,6 +735,36 @@ nav.topnav {
   line-height: 1;
 }
 
+.category-item .cat-img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  border-radius: 10px;
+  flex-shrink: 0;
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme="dark"] .category-item .cat-img {
+  background: #ffffff;
+  padding: 3px;
+  mix-blend-mode: normal;
+}
+
+.cat-img-sm {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+  display: block;
+}
+
+.offer-thumb img.cat-thumb-img {
+  object-fit: contain;
+  padding: 4px;
+  background: #ffffff;
+}
+
 /* Zerox calculator card */
 .zerox-panel {
   max-width: 580px;
@@ -1643,11 +1673,12 @@ tr:last-child td {
   }
 
   .category-item {
+    flex-direction: column;
     border-right: 0;
     border-bottom: 1px solid var(--line);
-    font-size: 13.5px;
-    padding: 14px 8px;
-    gap: 8px;
+    font-size: 13px;
+    padding: 12px 6px;
+    gap: 6px;
   }
 
   .category-item::after {
@@ -1656,6 +1687,11 @@ tr:last-child td {
 
   .category-item .cat-emoji {
     font-size: 26px;
+  }
+
+  .category-item .cat-img {
+    width: 48px;
+    height: 48px;
   }
 
   .category-item:nth-last-child(-n + 3) {

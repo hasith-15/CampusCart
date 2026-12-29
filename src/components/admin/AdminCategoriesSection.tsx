@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ConfirmModal } from '../ConfirmModal';
 import { ICON_KEYS } from '../Icons';
-import { getCategoryEmoji } from '../../lib/emoji';
+import { getCategoryEmoji, getCategoryImage } from '../../lib/emoji';
 import { supabase } from '../../lib/supabase';
 import type { Category } from '../../types/database';
 
@@ -231,8 +231,16 @@ export const AdminCategoriesSection: React.FC<AdminCategoriesSectionProps> = ({
           <tbody>
             {categories.map((c, idx) => (
               <tr key={c.id}>
-                <td style={{ fontSize: '1.5rem' }}>
-                  {getCategoryEmoji(c.name, c.icon)}
+                <td>
+                  {getCategoryImage(c.name, c.icon) ? (
+                    <img
+                      src={getCategoryImage(c.name, c.icon)!}
+                      alt={c.name}
+                      className="cat-img-sm"
+                    />
+                  ) : (
+                    <span style={{ fontSize: '1.5rem' }}>{getCategoryEmoji(c.name, c.icon)}</span>
+                  )}
                 </td>
                 <td>
                   <b>{c.name}</b>

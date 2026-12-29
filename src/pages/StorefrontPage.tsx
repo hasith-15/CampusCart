@@ -5,6 +5,7 @@ import { ThemeButton } from '../components/ThemeButton';
 import {
   getBannerEmoji,
   getCategoryEmoji,
+  getCategoryImage,
   getPackVariant,
   getProductEmoji,
 } from '../lib/emoji';
@@ -601,6 +602,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
           {categories.map((cat) => {
             const isZerox = cat.name.toLowerCase() === 'zerox';
             const pressed = isZerox ? zeroxOpen : activeCategoryId === cat.id && !query.trim();
+            const catImg = getCategoryImage(cat.name, cat.icon);
             return (
               <button
                 key={cat.id}
@@ -609,9 +611,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
                 aria-pressed={pressed}
                 onClick={() => handleCategoryClick(cat)}
               >
-                <span className="cat-emoji" aria-hidden="true">
-                  {getCategoryEmoji(cat.name, cat.icon)}
-                </span>
+                {catImg ? (
+                  <img className="cat-img" src={catImg} alt="" loading="lazy" />
+                ) : (
+                  <span className="cat-emoji" aria-hidden="true">
+                    {getCategoryEmoji(cat.name, cat.icon)}
+                  </span>
+                )}
                 <span>{cat.name}</span>
               </button>
             );
@@ -747,6 +753,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
                     <div className="offer-thumb" aria-hidden="true">
                       {banner.image_url ? (
                         <img src={banner.image_url} alt={banner.title} loading="lazy" />
+                      ) : getCategoryImage(cat?.name, cat?.icon) ? (
+                        <img
+                          className="cat-thumb-img"
+                          src={getCategoryImage(cat?.name, cat?.icon)!}
+                          alt=""
+                          loading="lazy"
+                        />
                       ) : (
                         getBannerEmoji(cat?.name, cat?.icon)
                       )}
