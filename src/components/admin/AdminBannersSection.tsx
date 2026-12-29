@@ -177,6 +177,11 @@ export const AdminBannersSection: React.FC<AdminBannersSectionProps> = ({
 
   return (
     <div className="stack">
+      <div className="notice" style={{ margin: 0 }}>
+        All <b>visible</b> banners appear in the auto-sliding carousel at the top of the homepage
+        in sort order. Users can also swipe them on touch devices or use the arrows and dots.
+      </div>
+
       <form className="card stack" onSubmit={handleSave}>
         <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
           {form.id ? 'Edit banner' : 'Add banner'}

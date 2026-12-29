@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../components/BrandMark';
+import { HeroCarousel } from '../components/HeroCarousel';
 import { ThemeButton } from '../components/ThemeButton';
 import {
-  getBannerEmoji,
   getCategoryEmoji,
   getCategoryImage,
   getPackVariant,
@@ -550,48 +550,19 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
 
         {loadError ? <div className="notice error">{loadError}</div> : null}
 
-        {/* Hero section */}
-        <section className="hero">
-          <div className="hero-copy">
-            <div className="eyebrow">Campus Convenience Store</div>
-            <h1>
-              Your campus
-              <br />
-              essentials,
-              <br />
-              <span>one cart away</span>
-            </h1>
-            <p>
-              Snacks, drinks, stationery and more. Ordered in seconds and delivered to your hostel
-              slot.
-            </p>
-            <button
-              type="button"
-              className="primary-cta"
-              onClick={() => picksRef.current?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              Shop Now
-              <span aria-hidden="true">&rarr;</span>
-            </button>
-          </div>
-
-          <div className="hero-art" aria-label="CampusCart shopping essentials">
-            <div className="art-snack">
-              <span>Chips</span>
-              <small>CLASSIC</small>
-            </div>
-            <div className="art-drink">Cola</div>
-            <div className="art-bag">
-              <div className="art-cap" aria-hidden="true">
-                🎓
-              </div>
-              <div>CampusCart</div>
-            </div>
-            <div className="art-pencil" aria-hidden="true">
-              &#9998;
-            </div>
-          </div>
-        </section>
+        {/* Auto-sliding touch-enabled Hero Banner Carousel (from Admin -> Banners) */}
+        <HeroCarousel
+          banners={banners}
+          categoryById={categoryById}
+          onBannerAction={(categoryId) => {
+            if (categoryId && categoryById.has(categoryId)) {
+              handleBannerClick(categoryId);
+            } else {
+              picksRef.current?.scrollIntoView({ behavior: 'smooth' });
+            }
+          }}
+          onDefaultShopClick={() => picksRef.current?.scrollIntoView({ behavior: 'smooth' })}
+        />
 
         {/* Category navigation bar */}
         <section
@@ -725,51 +696,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
             )}
           </div>
         </section>
-
-        {/* Live Supabase Offer Banners (preserves admin-managed banners) */}
-        {banners.length > 0 ? (
-          <section className="section-block" aria-label="Campus Offers">
-            <div className="section-head">
-              <h2>Campus Offers</h2>
-            </div>
-            <div className="offers-grid">
-              {banners.map((banner) => {
-                const cat = banner.category_id ? categoryById.get(banner.category_id) : undefined;
-                return (
-                  <article key={banner.id} className="offer-card">
-                    <div>
-                      <h3>{banner.title}</h3>
-                      {banner.text ? <p>{banner.text}</p> : null}
-                      {cat ? (
-                        <button
-                          type="button"
-                          className="ghost sm"
-                          onClick={() => handleBannerClick(banner.category_id)}
-                        >
-                          Shop {cat.name}
-                        </button>
-                      ) : null}
-                    </div>
-                    <div className="offer-thumb" aria-hidden="true">
-                      {banner.image_url ? (
-                        <img src={banner.image_url} alt={banner.title} loading="lazy" />
-                      ) : getCategoryImage(cat?.name, cat?.icon) ? (
-                        <img
-                          className="cat-thumb-img"
-                          src={getCategoryImage(cat?.name, cat?.icon)!}
-                          alt=""
-                          loading="lazy"
-                        />
-                      ) : (
-                        getBannerEmoji(cat?.name, cat?.icon)
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        ) : null}
 
         {/* Order Again (browser localStorage IDs resolved against live products) */}
         {orderAgainProducts.length > 0 ? (
