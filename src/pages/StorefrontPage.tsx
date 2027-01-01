@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../components/BrandMark';
+import { CrystalSnow } from '../components/CrystalSnow';
 import { HeroCarousel } from '../components/HeroCarousel';
 import { ThemeButton } from '../components/ThemeButton';
 import {
@@ -473,6 +474,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({ theme, onToggleT
 
   return (
     <div className="page">
+      <CrystalSnow theme={theme} />
       {/* Header matching reference template */}
       <header className="site-header">
         <a
